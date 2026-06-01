@@ -1,0 +1,38 @@
+# Python ignores
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+env/
+venv/
+ENV/
+
+# Local text logs and outputs
+*_out.txt
+*.log
+pw_test_log.txt
+run_log.txt
+test_log.txt
+debug_state.json
+
+# Scrape results (CSV/Excel output)
+*.csv
+*.xlsx
+No_Website_*.xlsx
+leads.xlsx
+no_website_leads.xlsx
+
+# Flutter ignores
+mobile_app/.dart_tool/
+mobile_app/build/
+mobile_app/.flutter-plugins
+mobile_app/.flutter-plugins-dependencies
+mobile_app/.packages
+mobile_app/pubspec.lock
+
+# IDE/Local configs
+.vscode/
+.idea/
+*.suo
+*.ntuser*

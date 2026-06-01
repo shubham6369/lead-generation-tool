@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lead Generation Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2330;
+      --border: #30363d;
+      --accent: #2563eb;
+      --accent-glow: rgba(37,99,235,0.35);
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --text: #e6edf3;
+      --muted: #8b949e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── HEADER ─────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    header .logo { font-size: 28px; }
+    header h1 { font-size: 22px; font-weight: 700; }
+    header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* ── LAYOUT ─────────────────────────────── */
+    .container { max-width: 1300px; margin: 0 auto; padding: 32px 24px; }
+
+    /* ── SEARCH CARD ─────────────────────────── */
+    .search-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 28px;
+      box-shadow: 0 0 40px rgba(37,99,235,0.08);
+    }
+    .search-card h2 { font-size: 17px; font-weight: 600; margin-bottom: 24px; color: #93c5fd; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+    @media(max-width: 768px){ .form-grid { grid-template-columns: 1fr; } }
+
+    .form-group label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.6px; margin-bottom: 8px;
+    }
+    .form-group input, .form-group select {
+      width: 100%; padding: 12px 16px;
+      background: var(--surface2); border: 1.5px solid var(--border);
+      border-radius: 10px; color: var(--text); font-size: 14px; font-family: inherit;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .form-group input::placeholder { color: var(--muted); }
+
+    .btn-search {
+      padding: 12px 28px; background: var(--accent);
+      color: #fff; border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      font-family: inherit; transition: background .2s, transform .1s, box-shadow .2s;
+      white-space: nowrap; display: flex; align-items: center; gap: 8px;
+    }
+    .btn-search:hover { background: #1d4ed8; box-shadow: 0 6px 20px var(--accent-glow); }
+    .btn-search:active { transform: scale(0.97); }
+    .btn-search:disabled { background: #2d3748; cursor: not-allowed; }
+
+    /* ── STATUS BAR ───────────────────────────── */
+    #status-bar {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 20px; margin-bottom: 24px;
+      display: none; align-items: center; gap: 12px; font-size: 14px;
+    }
+    #status-bar.show { display: flex; }
+    .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex-shrink: 0;
+      animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.4; transform:scale(0.6); } }
+    .progress-wrap { flex: 1; height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, #2563eb, #7c3aed); border-radius: 99px;
+      width: 0%; transition: width .4s; animation: shimmer 1.5s infinite; }
+    @keyframes shimmer { 0%{ filter:brightness(1); } 50%{ filter:brightness(1.4); } 100%{ filter:brightness(1); } }
+
+    /* ── RESULTS HEADER ───────────────────────── */
+    .results-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+    }
+    .results-title { font-size: 16px; font-weight: 600; }
+    .badge { padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .badge-blue { background: rgba(37,99,235,0.2); color: #93c5fd; }
+    .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-sm {
+      padding: 8px 18px; border-radius: 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer; font-family: inherit;
+      border: none; transition: all .2s; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--accent); color: #93c5fd; }
+    .btn-green { background: rgba(34,197,94,0.12); border: 1.5px solid rgba(34,197,94,.35); color: var(--green); }
+    .btn-green:hover { background: rgba(34,197,94,0.22); }
+    .btn-yellow { background: rgba(245,158,11,0.12); border: 1.5px solid rgba(245,158,11,.35); color: var(--yellow); }
+    .btn-yellow:hover { background: rgba(245,158,11,0.22); }
+
+    /* ── FILTER TOGGLE ───────────────────────── */
+    .filter-toggle {
+      display: flex; gap: 6px; background: var(--surface2);
+      border: 1px solid var(--border); border-radius: 10px; padding: 4px;
+      margin-bottom: 16px; width: fit-content;
+    }
+    .filter-btn {
+      padding: 7px 18px; border-radius: 7px; font-size: 13px; font-weight: 500;
+      cursor: pointer; border: none; font-family: inherit; background: transparent;
+      color: var(--muted); transition: all .2s;
+    }
+    .filter-btn.active { background: var(--accent); color: #fff; }
+
+    /* ── TABLE ────────────────────────────────── */
+    .table-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    thead th {
+      background: var(--surface2); padding: 14px 18px; text-align: left;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.7px; color: var(--muted); border-bottom: 1px solid var(--border);
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(37,99,235,0.05); }
+    tbody td { padding: 14px 18px; vertical-align: top; }
+    .td-name { font-weight: 600; color: var(--text); max-width: 260px; }
+    .td-phone { color: #93c5fd; font-family: monospace; font-size: 14px; }
+    .td-addr { color: var(--muted); font-size: 12.5px; max-width: 300px; line-height: 1.5; }
+    .website-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500;
+    }
+    .ws-no { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,.3); }
+    .ws-yes { background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
+    .ws-link { color: #4ade80; text-decoration: none; font-size: 12px; }
+    .ws-link:hover { text-decoration: underline; }
+
+    /* ── EMPTY ───────────────────────────────── */
+    .empty-state {
+      text-align: center; padding: 80px 24px; color: var(--muted);
+    }
+    .empty-state .icon { font-size: 52px; margin-bottom: 16px; }
+    .empty-state p { font-size: 15px; }
+    .empty-state small { font-size: 13px; margin-top: 8px; display: block; }
+
+    /* ── TOAST ───────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: #1c2330; border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 20px; font-size: 14px;
+      transform: translateY(80px); opacity: 0; transition: all .35s;
+      box-shadow: 0 8px 32px rgba(0,0,0,.5); z-index: 999; max-width: 320px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-color: rgba(34,197,94,.5); color: var(--green); }
+    #toast.error { border-color: rgba(239,68,68,.5); color: #f87171; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🎯</div>
+  <div>
+    <h1>Lead Generation Dashboard</h1>
+    <p>Scrape Google Maps leads — filter, save, export to Excel</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Search Form -->
+  <div class="search-card">
+    <h2>🔍 Search for Leads</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Business Type</label>
+        <input type="text" id="business" placeholder="e.g. Restaurants, Schools, Dentists…" />
+      </div>
+      <div class="form-group">
+        <label>City / Area</label>
+        <input type="text" id="city" placeholder="e.g. Delhi, Lucknow, Mumbai…" />
+      </div>
+      <div class="form-group">
+        <label>Number of Leads</label>
+        <input type="number" id="qty" value="10" min="1" max="100" />
+      </div>
+      <div class="form-group">
+        <label>&nbsp;</label>
+        <button class="btn-search" id="searchBtn" onclick="startSearch()">
+          <span id="btnIcon">🚀</span>
+          <span id="btnText">Search</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div id="status-bar">
+    <div class="pulse"></div>
+    <span id="status-text">Searching…</span>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <span id="status-count" style="color:var(--muted);font-size:13px;white-space:nowrap"></span>
+  </div>
+
+  <!-- Results Section -->
+  <div id="results-section" style="display:none">
+    <div class="results-header">
+      <div>
+        <span class="results-title">Results</span>
+        <span class="badge badge-blue" id="totalBadge" style="margin-left:10px"></span>
+        <span class="badge badge-green" id="noWebBadge" style="margin-left:6px; display:none"></span>
+      </div>
+      <div class="actions">
+        <button class="btn-sm btn-outline" onclick="exportExcel('all')">⬇ Export All (Excel)</button>
+        <button class="btn-sm btn-yellow" onclick="exportExcel('no_website')">⬇ Export No-Website</button>
+        <button class="btn-sm btn-green" onclick="exportExcel('no_website')" style="display:none" id="btnNoWebExport">
+          ⬇ Save No-Website List
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Toggle -->
+    <div class="filter-toggle">
+      <button class="filter-btn active" onclick="setFilter('all', this)">All Leads</button>
+      <button class="filter-btn" onclick="setFilter('no_website', this)">No Website Only</button>
+      <button class="filter-btn" onclick="setFilter('has_website', this)">Has Website</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Business Name</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Website</th>
+            <th>Rating</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="icon">📭</div>
+        <p>No leads match your filter.</p>
+        <small>Try a different filter or run a new search.</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Initial empty state -->
+  <div class="empty-state" id="initialEmpty">
+    <div class="icon">🗺️</div>
+    <p>Enter a business type and city above to start scraping leads from Google Maps.</p>
+    <small>Example: "Restaurants" in "Lucknow"</small>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+  let allLeads = [];
+  let currentFilter = 'all';
+
+  async function startSearch() {
+    const business = document.getElementById('business').value.trim();
+    const city = document.getElementById('city').value.trim();
+    const qty = parseInt(document.getElementById('qty').value) || 10;
+
+    if (!business || !city) {
+      showToast('Please enter both business type and city.', 'error');
+      return;
+    }
+
+    const query = `${business} in ${city}`;
+    setSearching(true);
+    document.getElementById('results-section').style.display = 'none';
+    document.getElementById('initialEmpty').style.display = 'none';
+
+    try {
+      // Poll for progress
+      const pollInterval = setInterval(async () => {
+        try {
+          const res = await fetch('/progress');
+          const data = await res.json();
+          document.getElementById('progressBar').style.width = data.pct + '%';
+          document.getElementById('status-text').textContent = data.msg;
+          document.getElementById('status-count').textContent = data.count ? `${data.count} found` : '';
+        } catch {}
+      }, 800);
+
+      const res = await fetch('/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, qty })
+      });
+      clearInterval(pollInterval);
+
+      const data = await res.json();
+      if (data.error) {
+        showToast('Error: ' + data.error, 'error');
+        setSearching(false);
+        document.getElementById('initialEmpty').style.display = 'block';
+        return;
+      }
+
+      allLeads = data.leads || [];
+      renderTable(allLeads);
+      setSearching(false);
+
+      const noWeb = allLeads.filter(l => !l.website || l.website === 'N/A');
+      document.getElementById('totalBadge').textContent = `${allLeads.length} total`;
+      document.getElementById('noWebBadge').textContent = `${noWeb.length} no website`;
+      document.getElementById('noWebBadge').style.display = noWeb.length ? 'inline-flex' : 'none';
+      document.getElementById('results-section').style.display = 'block';
+
+      showToast(`Found ${allLeads.length} leads!`, 'success');
+    } catch(e) {
+      setSearching(false);
+      showToast('Network error. Is the server running?', 'error');
+      document.getElementById('initialEmpty').style.display = 'block';
+    }
+  }
+
+  function renderTable(leads) {
+    const tbody = document.getElementById('tableBody');
+    const empty = document.getElementById('emptyState');
+    tbody.innerHTML = '';
+
+    let filtered = leads;
+    if (currentFilter === 'no_website') {
+      filtered = leads.filter(l => !l.website || l.website === 'N/A' || l.website === '');
+    } else if (currentFilter === 'has_website') {
+      filtered = leads.filter(l => l.website && l.website !== 'N/A' && l.website !== '');
+    }
+
+    if (!filtered.length) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    filtered.forEach((lead, i) => {
+      const hasWeb = lead.website && lead.website !== 'N/A' && lead.website !== '';
+      const wsBadge = hasWeb
+        ? `<span class="website-badge ws-yes">✔ Has Website</span><br><a class="ws-link" href="${lead.website}" target="_blank">${lead.website.substring(0,40)}${lead.website.length>40?'…':''}</a>`
+        : `<span class="website-badge ws-no">✘ No Website</span>`;
+
+      const stars = lead.rating ? '★'.repeat(Math.round(parseFloat(lead.rating))) + ' ' + lead.rating : '—';
+      const phone = lead.phone && lead.phone !== 'N/A' ? lead.phone : '—';
+      const addr = lead.address || '—';
+      
+      // WhatsApp link logic
+      let waBtn = '';
+      if (phone !== '—') {
+        const cleanPhone = phone.replace(/\D/g, '');
+        waBtn = `<a href="https://wa.me/${cleanPhone}" target="_blank" class="btn-sm btn-green" style="padding: 4px 8px; font-size: 11px; text-decoration: none;">
+          <span style="font-size:14px">💬</span> WhatsApp
+        </a>`;
+      }
+
+      tbody.innerHTML += `
+        <tr>
+          <td style="color:var(--muted);font-size:12px">${i+1}</td>
+          <td class="td-name">${lead.name || '—'}</td>
+          <td class="td-phone">${phone}</td>
+          <td class="td-addr">${addr}</td>
+          <td>${wsBadge}</td>
+          <td style="color:var(--yellow);font-size:13px">${stars}</td>
+          <td>${waBtn}</td>
+        </tr>`;
+    });
+  }
+
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable(allLeads);
+  }
+
+  async function exportExcel(type) {
+    if (!allLeads.length) { showToast('No leads to export.', 'error'); return; }
+    showToast('Preparing Excel file…', 'success');
+    const res = await fetch('/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, leads: allLeads })
+    });
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = type === 'no_website' ? 'no_website_leads.xlsx' : 'all_leads.xlsx';
+    a.click();
+    showToast('Excel file downloaded!', 'success');
+  }
+
+  function setSearching(on) {
+    const btn = document.getElementById('searchBtn');
+    document.getElementById('btnText').textContent = on ? 'Searching…' : 'Search';
+    document.getElementById('btnIcon').textContent = on ? '⏳' : '🚀';
+    btn.disabled = on;
+    const bar = document.getElementById('status-bar');
+    if (on) {
+      bar.classList.add('show');
+      document.getElementById('progressBar').style.width = '10%';
+    } else {
+      bar.classList.remove('show');
+      document.getElementById('progressBar').style.width = '100%';
+    }
+  }
+
+  function showToast(msg, type='success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show ' + type;
+    setTimeout(() => { t.className = ''; }, 3500);
+  }
+
+  // Allow Enter key to trigger search
+  ['business','city','qty'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') startSearch();
+    });
+  });
+</script>
+</body>
+</html>

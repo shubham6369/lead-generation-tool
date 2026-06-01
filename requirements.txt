@@ -1,0 +1,8 @@
+playwright
+pandas
+python-dotenv
+pywhatkit
+openpyxl
+unidecode
+regex
+python-dateutil

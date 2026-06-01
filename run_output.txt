@@ -1,0 +1,9 @@
+=== Business Without Website Scraper ===
+Traceback (most recent call last):
+  File "C:\Users\hp\lead generation tools\get_no_website_leads.py", line 63, in <module>
+    get_no_website_leads()
+    ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\hp\lead generation tools\get_no_website_leads.py", line 10, in get_no_website_leads
+    max_to_check = int(input("How many businesses to check? (default 10): ") or 10)
+ValueError: invalid literal for int() with base 10: 'in'
+Enter search query (e.g. 'Gyms in Lucknow'): How many businesses to check? (default 10): 
